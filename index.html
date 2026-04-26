@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajaykumar Dave | Cybersecurity Analyst</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #00ff88;
+      --green-dim: #00cc66;
+      --green-glow: rgba(0, 255, 136, 0.18);
+      --cyan: #00e5ff;
+      --red: #ff3b6b;
+      --bg: #050a08;
+      --bg2: #080f0c;
+      --bg3: #0d1a14;
+      --card: rgba(0,255,136,0.03);
+      --border: rgba(0,255,136,0.12);
+      --border-bright: rgba(0,255,136,0.35);
+      --text: #b8d4c4;
+      --text-dim: #5a7a68;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green-dim); border-radius: 2px; }
+
+    /* SCAN LINE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.015) 2px, rgba(0,255,136,0.015) 4px);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* MATRIX CANVAS */
+    #matrixCanvas {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      pointer-events: none; z-index: 0; opacity: 0.07;
+    }
+
+    /* LAYOUT */
+    .container { width: min(90%, 1160px); margin: 0 auto; }
+    a { color: var(--green); text-decoration: none; transition: color .25s; }
+    a:hover { color: var(--cyan); }
+
+    /* NAV */
+    nav {
+      position: fixed; top:0; left:0; width:100%; z-index:1000;
+      background: rgba(5,10,8,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .nav-inner { display:flex; justify-content:space-between; align-items:center; }
+    .logo {
+      font-family: var(--sans); font-weight:800; font-size:1.15rem;
+      color: var(--green); letter-spacing:-.02em;
+    }
+    .logo em { color: var(--text); font-style:normal; }
+    .nav-links { display:flex; gap:28px; list-style:none; }
+    .nav-links a {
+      color: var(--text-dim); font-size:.72rem; letter-spacing:.12em;
+      text-transform:uppercase; transition:color .2s;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .hamburger { display:none; background:none; border:none; color:var(--green); font-size:1.4rem; cursor:pointer; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 0 80px;
+      position: relative; z-index:1;
+    }
+    .hero-inner { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+
+    .tag-line {
+      font-size:.7rem; letter-spacing:.2em; text-transform:uppercase;
+      color: var(--green); margin-bottom:16px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .tag-line::before { content:''; width:30px; height:1px; background:var(--green); }
+
+    .hero-name {
+      font-family: var(--sans); font-weight:800; font-size: clamp(2.4rem,5vw,3.8rem);
+      line-height:1.05; color:#fff; margin-bottom:8px; letter-spacing:-.03em;
+    }
+    .hero-name .accent { color: var(--green); }
+
+    .hero-role {
+      font-size: clamp(.85rem,1.5vw,1rem); color: var(--cyan);
+      margin-bottom:20px; letter-spacing:.05em;
+    }
+
+    .hero-bio { font-size:.875rem; color:var(--text); margin-bottom:32px; max-width:480px; line-height:1.8; }
+
+    .hero-stats {
+      display:flex; gap:24px; margin-bottom:36px; flex-wrap:wrap;
+    }
+    .stat-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding:10px 18px;
+      text-align:center;
+    }
+    .stat-pill .num {
+      font-family:var(--sans); font-size:1.5rem; font-weight:800;
+      color:var(--green); display:block; line-height:1;
+    }
+    .stat-pill .lbl { font-size:.62rem; color:var(--text-dim); letter-spacing:.1em; text-transform:uppercase; }
+
+    .cta-row { display:flex; gap:14px; flex-wrap:wrap; }
+    .btn {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:11px 24px; font-size:.75rem; font-family:var(--mono);
+      text-transform:uppercase; letter-spacing:.1em;
+      border:1px solid var(--green); color:var(--green);
+      background:transparent; cursor:pointer;
+      position:relative; overflow:hidden; transition:color .25s, box-shadow .25s;
+    }
+    .btn::after {
+      content:''; position:absolute; inset:0;
+      background:var(--green); transform:scaleX(0);
+      transform-origin:left; transition:transform .3s ease;
+      z-index:-1;
+    }
+    .btn:hover { color:var(--bg); box-shadow:0 0 20px var(--green-glow); }
+    .btn:hover::after { transform:scaleX(1); }
+    .btn.secondary { border-color:var(--border-bright); color:var(--text); }
+    .btn.secondary:hover { color:#fff; }
+    .btn.secondary::after { background:rgba(0,255,136,.15); }
+    .btn.secondary:hover { box-shadow:none; }
+
+    /* Terminal card */
+    .terminal-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      position:relative;
+      overflow:hidden;
+    }
+    .terminal-card::before {
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(0,255,136,.04) 0%,transparent 60%);
+      pointer-events:none;
+    }
+    .term-header {
+      padding:10px 16px; background:rgba(0,255,136,.05);
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:8px;
+    }
+    .term-dot { width:10px;height:10px;border-radius:50%; }
+    .term-dot.r{background:#ff5f56;} .term-dot.y{background:#ffbd2e;} .term-dot.g{background:#27c93f;}
+    .term-label { font-size:.65rem; color:var(--text-dim); margin-left:auto; letter-spacing:.1em; }
+    .term-body { padding:24px; font-size:.8rem; line-height:1.9; }
+    .term-body .line { display:flex; gap:10px; }
+    .term-body .prompt { color: var(--green); flex-shrink:0; }
+    .term-body .cmd { color: var(--cyan); }
+    .term-body .output { color: var(--text); padding-left:20px; }
+    .term-body .key { color: var(--green); }
+    .cert-badge {
+      display:inline-block; background:rgba(0,255,136,.08);
+      border:1px solid var(--border); padding:2px 8px;
+      font-size:.65rem; color:var(--green); margin:2px; letter-spacing:.05em;
+    }
+
+    /* SECTION */
+    section { padding:90px 0; position:relative; z-index:1; }
+    .section-label {
+      display:flex; align-items:center; gap:12px;
+      font-size:.65rem; text-transform:uppercase; letter-spacing:.2em;
+      color:var(--green); margin-bottom:14px;
+    }
+    .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+    h2.section-title {
+      font-family:var(--sans); font-weight:800; font-size:clamp(1.8rem,4vw,2.6rem);
+      color:#fff; margin-bottom:50px; letter-spacing:-.03em;
+    }
+    h2.section-title span { color:var(--green); }
+
+    /* ABOUT */
+    .about-grid { display:grid; grid-template-columns:3fr 2fr; gap:50px; align-items:start; }
+    .about-text p { font-size:.88rem; color:var(--text); margin-bottom:16px; }
+    .about-text p strong { color:var(--green); }
+
+    .info-panel { background:var(--bg2); border:1px solid var(--border); padding:24px; }
+    .info-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:.8rem; }
+    .info-row:last-child { border-bottom:none; }
+    .info-row .k { color:var(--text-dim); }
+    .info-row .v { color:var(--text); text-align:right; }
+    .info-row a.v { color:var(--green); }
+
+    .thm-box {
+      margin-top:40px; padding:24px; background:var(--bg2); border:1px solid var(--border);
+      text-align:center;
+    }
+    .thm-box h4 { font-size:.7rem; text-transform:uppercase; letter-spacing:.15em; color:var(--green); margin-bottom:16px; }
+    .thm-box iframe { border:none; display:block; margin:0 auto; }
+
+    /* SKILLS */
+    .skills-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:24px; }
+    .skill-card {
+      background:var(--card); border:1px solid var(--border); padding:22px;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+    }
+    .skill-card:hover { border-color:var(--border-bright); transform:translateY(-4px); box-shadow:0 8px 30px var(--green-glow); }
+    .skill-card h4 { font-size:.72rem; text-transform:uppercase; letter-spacing:.15em; color:var(--green); margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .skill-tags { display:flex; flex-wrap:wrap; gap:8px; }
+    .tag {
+      padding:5px 12px; background:rgba(0,255,136,.07);
+      border:1px solid var(--border); font-size:.7rem; color:var(--text);
+      transition:background .2s, color .2s, border-color .2s;
+    }
+    .tag:hover { background:rgba(0,255,136,.15); color:var(--green); border-color:var(--border-bright); }
+
+    /* EXPERIENCE */
+    .exp-card {
+      background:var(--card); border:1px solid var(--border); padding:32px;
+      position:relative; margin-bottom:28px;
+      transition:border-color .25s;
+    }
+    .exp-card:hover { border-color:var(--border-bright); }
+    .exp-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--green); }
+    .exp-head { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; flex-wrap:wrap; margin-bottom:8px; }
+    .exp-role { font-family:var(--sans); font-size:1.1rem; font-weight:700; color:#fff; }
+    .exp-date { font-size:.72rem; color:var(--green); letter-spacing:.05em; white-space:nowrap; }
+    .exp-org { font-size:.8rem; color:var(--cyan); margin-bottom:6px; }
+    .exp-badge { font-size:.65rem; color:var(--text-dim); margin-bottom:16px; }
+    .exp-badge span { background:rgba(0,229,255,.07); border:1px solid rgba(0,229,255,.15); padding:2px 8px; color:var(--cyan); margin-right:6px; }
+    ul.exp-list { list-style:none; padding:0; }
+    ul.exp-list li { font-size:.82rem; color:var(--text); padding:6px 0 6px 22px; position:relative; border-bottom:1px solid rgba(0,255,136,.04); }
+    ul.exp-list li:last-child { border-bottom:none; }
+    ul.exp-list li::before { content:'▸'; position:absolute; left:0; color:var(--green); }
+    ul.exp-list li strong { color:var(--green); }
+
+    /* EDUCATION */
+    .edu-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:24px; }
+    .edu-card {
+      background:var(--card); border:1px solid var(--border); padding:26px;
+      transition:transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .edu-card:hover { transform:translateY(-4px); border-color:var(--border-bright); box-shadow:0 8px 30px var(--green-glow); }
+    .edu-card h3 { font-family:var(--sans); font-size:1.05rem; font-weight:700; color:#fff; margin-bottom:6px; }
+    .edu-degree { font-size:.78rem; color:var(--cyan); margin-bottom:4px; }
+    .edu-date { font-size:.68rem; color:var(--green); letter-spacing:.08em; margin-bottom:14px; }
+    .edu-card p { font-size:.8rem; color:var(--text); margin-bottom:6px; }
+
+    /* CERTIFICATIONS */
+    .certs-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:22px; }
+    .cert-card {
+      background:var(--card); border:1px solid var(--border); padding:24px;
+      position:relative; overflow:hidden;
+      transition:transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .cert-card:hover { transform:translateY(-4px); border-color:var(--border-bright); box-shadow:0 8px 30px var(--green-glow); }
+    .cert-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--green); }
+    .cert-card .cert-issuer { font-size:.65rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); margin-bottom:8px; }
+    .cert-card h3 { font-size:.95rem; font-family:var(--sans); font-weight:700; color:#fff; margin-bottom:6px; line-height:1.3; }
+    .cert-card .cert-date { font-size:.68rem; color:var(--green); margin-bottom:12px; }
+    .cert-card p { font-size:.78rem; color:var(--text); margin-bottom:14px; line-height:1.6; }
+    .cert-link { font-size:.7rem; color:var(--green); display:inline-flex; align-items:center; gap:5px; transition:color .2s; }
+    .cert-link:hover { color:var(--cyan); }
+    .cert-link i { font-size:.6rem; }
+
+    /* ACHIEVEMENTS */
+    .achieve-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:22px; }
+    .achieve-card {
+      background:var(--card); border:1px solid var(--border); padding:24px;
+      display:flex; gap:18px; align-items:flex-start;
+      transition:border-color .25s, transform .25s;
+    }
+    .achieve-card:hover { border-color:var(--border-bright); transform:translateY(-3px); }
+    .achieve-icon { font-size:1.6rem; flex-shrink:0; line-height:1; }
+    .achieve-card h4 { font-family:var(--sans); font-size:.95rem; font-weight:700; color:#fff; margin-bottom:5px; }
+    .achieve-card p { font-size:.78rem; color:var(--text); line-height:1.6; }
+    .achieve-card a { color:var(--green); font-size:.72rem; display:inline-flex; align-items:center; gap:5px; margin-top:8px; }
+    .achieve-card a:hover { color:var(--cyan); }
+
+    /* PROJECTS */
+    .projects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:26px; }
+    .project-card {
+      background:var(--bg2); border:1px solid var(--border); overflow:hidden;
+      transition:transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .project-card:hover { transform:translateY(-5px); border-color:var(--border-bright); box-shadow:0 12px 40px var(--green-glow); }
+    .project-thumb {
+      height:180px; background:var(--bg3); display:flex;
+      align-items:center; justify-content:center; position:relative; overflow:hidden;
+      border-bottom:1px solid var(--border);
+    }
+    .project-thumb .proj-icon { font-size:3rem; opacity:.4; }
+    .project-thumb::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,rgba(0,255,136,.06),transparent);
+    }
+    .project-body { padding:22px; }
+    .project-body h3 { font-family:var(--sans); font-size:1rem; font-weight:700; color:#fff; margin-bottom:8px; }
+    .project-body p { font-size:.8rem; color:var(--text); margin-bottom:14px; line-height:1.7; }
+    .project-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+    .p-tag { font-size:.65rem; padding:3px 10px; background:rgba(0,255,136,.07); border:1px solid var(--border); color:var(--green); }
+    .project-links { display:flex; gap:10px; }
+
+    /* CONTACT */
+    .contact-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:50px; align-items:start; }
+    .contact-intro h3 { font-family:var(--sans); font-size:1.5rem; font-weight:700; color:#fff; margin-bottom:14px; }
+    .contact-intro p { font-size:.85rem; color:var(--text); margin-bottom:28px; line-height:1.8; }
+    .contact-list { list-style:none; }
+    .contact-list li { display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); font-size:.82rem; }
+    .contact-list li:last-child { border-bottom:none; }
+    .contact-list i { color:var(--green); width:20px; text-align:center; }
+    .contact-list a { color:var(--text); }
+    .contact-list a:hover { color:var(--green); }
+
+    .contact-form { background:var(--bg2); border:1px solid var(--border); padding:32px; }
+    .form-group { margin-bottom:20px; }
+    .form-group label { display:block; font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:var(--green); margin-bottom:8px; }
+    .form-control {
+      width:100%; padding:12px 14px;
+      background:rgba(0,255,136,.03); border:1px solid var(--border);
+      color:var(--text); font-family:var(--mono); font-size:.85rem;
+      transition:border-color .25s, box-shadow .25s; outline:none;
+    }
+    .form-control:focus { border-color:var(--green); box-shadow:0 0 12px var(--green-glow); }
+    textarea.form-control { min-height:130px; resize:vertical; }
+
+    /* FOOTER */
+    footer {
+      padding:40px 0 24px; border-top:1px solid var(--border);
+      background:var(--bg2); position:relative; z-index:1;
+    }
+    .footer-inner { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; margin-bottom:24px; }
+    .footer-logo { font-family:var(--sans); font-size:1.1rem; font-weight:800; color:var(--green); }
+    .social-row { display:flex; gap:12px; }
+    .social-row a {
+      width:38px; height:38px; border-radius:50%;
+      background:var(--card); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text); font-size:.85rem;
+      transition:background .25s, color .25s, border-color .25s, transform .25s;
+    }
+    .social-row a:hover { background:var(--green); color:var(--bg); border-color:var(--green); transform:translateY(-3px); }
+    .copyright { text-align:center; font-size:.68rem; color:var(--text-dim); letter-spacing:.08em; border-top:1px solid var(--border); padding-top:20px; }
+
+    /* ACTIVE NAV */
+    .nav-links a.active { color:var(--green); }
+
+    /* GLOWING DECORATIONS */
+    .glow-orb {
+      position:absolute; border-radius:50%; pointer-events:none; z-index:0;
+      filter:blur(80px);
+    }
+
+    /* MOBILE */
+    @media(max-width:900px){
+      .hero-inner, .about-grid, .contact-grid { grid-template-columns:1fr; }
+      .hero-inner { gap:40px; }
+      .nav-links { display:none; position:fixed; top:62px; left:0; width:100%; background:rgba(5,10,8,.97); flex-direction:column; align-items:center; padding:30px 0; gap:20px; border-bottom:1px solid var(--border); }
+      .nav-links.open { display:flex; }
+      .hamburger { display:block; }
+      .edu-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:600px){
+      .hero-stats { gap:14px; }
+      .certs-grid, .achieve-grid, .projects-grid { grid-template-columns:1fr; }
+      .skills-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="#home" class="logo">Ajay<em>Dave</em></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#certifications">Certs</a></li>
+      <li><a href="#achievements">Wins</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div style="position:absolute;width:500px;height:500px;top:-100px;right:-100px;background:radial-gradient(circle,rgba(0,255,136,.06),transparent 70%);pointer-events:none;z-index:0;"></div>
+  <div class="container" style="position:relative;z-index:1;">
+    <div class="hero-inner">
+      <div>
+        <div class="tag-line">Available for Opportunities</div>
+        <h1 class="hero-name">Ajaykumar<br><span class="accent">Dave</span></h1>
+        <div class="hero-role">Assistant Cybersecurity Analyst &nbsp;·&nbsp; VAPT Specialist &nbsp;·&nbsp; Ethical Hacker</div>
+        <p class="hero-bio">Results-driven Cybersecurity Analyst with hands-on experience in VAPT across Web, Mobile (iOS/IPA), API, Network, and Red Team engagements. Contributing to 50+ client projects at a CERT-In empanelled firm.</p>
+
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <span class="num">50+</span>
+            <span class="lbl">VAPT Projects</span>
+          </div>
+          <div class="stat-pill">
+            <span class="num">400+</span>
+            <span class="lbl">Day Streak</span>
+          </div>
+          <div class="stat-pill">
+            <span class="num">Top 2%</span>
+            <span class="lbl">TryHackMe</span>
+          </div>
+          <div class="stat-pill">
+            <span class="num">5</span>
+            <span class="lbl">Certs</span>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a href="#projects" class="btn"><i class="fas fa-folder-open"></i> View Projects</a>
+          <a href="#contact" class="btn secondary"><i class="fas fa-terminal"></i> Contact Me</a>
+        </div>
+      </div>
+
+      <!-- Terminal Card -->
+      <div class="terminal-card">
+        <div class="term-header">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-label">analyst@drCBS:~</span>
+        </div>
+        <div class="term-body">
+          <div class="line"><span class="prompt">$</span><span class="cmd"> whoami</span></div>
+          <div class="output"><span class="key">Name:</span> Ajaykumar Dave<br>
+          <span class="key">Role:</span> Asst. Cybersecurity Analyst<br>
+          <span class="key">Company:</span> DR. CBS Cyber Security Services LLP<br>
+          <span class="key">Location:</span> Jaipur, India</div>
+          <br>
+          <div class="line"><span class="prompt">$</span><span class="cmd"> cat expertise.txt</span></div>
+          <div class="output">Web · Mobile (iOS/IPA) · API<br>Network · Red Team · OSINT<br>OWASP Top 10 · CVSS · CERT-In</div>
+          <br>
+          <div class="line"><span class="prompt">$</span><span class="cmd"> cat certs.txt</span></div>
+          <div class="output">
+            <span class="cert-badge">CEH Master</span>
+            <span class="cert-badge">CEH</span>
+            <span class="cert-badge">CND</span>
+            <span class="cert-badge">Cisco EH</span>
+            <span class="cert-badge">OPSWAT</span>
+          </div>
+          <br>
+          <div class="line"><span class="prompt">$</span><span class="cmd"> echo "Ready to secure."</span></div>
+          <div class="output" style="color:var(--green);">Ready to secure. ▋</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-label">01 &nbsp; About</div>
+    <h2 class="section-title">Who <span>I Am</span></h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I'm a <strong>results-driven Cybersecurity Analyst</strong> currently working at DR. CBS Cyber Security Services LLP — a CERT-In empanelled, DSCI Member firm with pan-India clientele. I specialize in Vulnerability Assessment and Penetration Testing across web, mobile, API, and network environments.</p>
+        <p>My key findings include critical vulnerabilities like <strong>RCE, IDOR, Broken Authentication, SSL/TLS Misconfiguration, and Hardcoded Credentials</strong> in mobile apps. I author comprehensive VAPT reports with CVSS-scored findings and actionable remediation guidance.</p>
+        <p>Outside work, I actively sharpen my skills on <strong>TryHackMe (Top 2% globally)</strong>, participate in CTF challenges, and explore emerging attack techniques. I'm passionate about offensive security research and continuous learning in this ever-evolving field.</p>
+      </div>
+      <div>
+        <div class="info-panel">
+          <div class="info-row"><span class="k">Name</span><span class="v">Ajaykumar Dave</span></div>
+          <div class="info-row"><span class="k">Role</span><span class="v">Asst. Cybersecurity Analyst</span></div>
+          <div class="info-row"><span class="k">Email</span><a href="mailto:ajind1008@gmail.com" class="v">ajind1008@gmail.com</a></div>
+          <div class="info-row"><span class="k">Phone</span><span class="v">+91 6351510244</span></div>
+          <div class="info-row"><span class="k">Location</span><span class="v">Jaipur, Gujarat, India</span></div>
+          <div class="info-row"><span class="k">TryHackMe</span><a href="https://tryhackme.com/p/Ajaydave" target="_blank" class="v">Top 2% · 400+ days</a></div>
+          <div class="info-row"><span class="k">LinkedIn</span><a href="https://www.linkedin.com/in/ajaydave118/" target="_blank" class="v">ajaydave118</a></div>
+          <div class="info-row"><span class="k">Portfolio</span><a href="https://ajind118.github.io/" target="_blank" class="v">ajind118.github.io</a></div>
+        </div>
+        <div class="thm-box">
+          <h4><i class="fas fa-trophy"></i> &nbsp; TryHackMe Profile</h4>
+          <iframe src="https://tryhackme.com/api/v2/badges/public-profile?userPublicId=3449360" style="width:100%;max-width:360px;"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">02 &nbsp; Skills</div>
+    <h2 class="section-title">Technical <span>Arsenal</span></h2>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h4><i class="fas fa-crosshairs"></i> &nbsp; Core Competencies</h4>
+        <div class="skill-tags">
+          <span class="tag">VAPT</span><span class="tag">Penetration Testing</span>
+          <span class="tag">Red Team</span><span class="tag">Web App Security</span>
+          <span class="tag">Mobile Security</span><span class="tag">API Security</span>
+          <span class="tag">Network Security</span><span class="tag">OSINT</span>
+          <span class="tag">Incident Response</span><span class="tag">Vulnerability Assessment</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4><i class="fas fa-tools"></i> &nbsp; Tools & Platforms</h4>
+        <div class="skill-tags">
+          <span class="tag">Burp Suite Pro</span><span class="tag">OWASP ZAP</span>
+          <span class="tag">Nmap</span><span class="tag">Nessus/Tenable</span>
+          <span class="tag">Metasploit</span><span class="tag">Wireshark</span>
+          <span class="tag">Frida</span><span class="tag">Objection</span>
+          <span class="tag">MobSF</span><span class="tag">Hydra</span>
+          <span class="tag">Kali Linux</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4><i class="fas fa-code"></i> &nbsp; Programming & Scripting</h4>
+        <div class="skill-tags">
+          <span class="tag">Python</span><span class="tag">Shell Script</span>
+          <span class="tag">C</span><span class="tag">C++</span><span class="tag">Java</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4><i class="fas fa-server"></i> &nbsp; Operating Systems</h4>
+        <div class="skill-tags">
+          <span class="tag">Kali Linux</span><span class="tag">Parrot OS</span>
+          <span class="tag">Windows</span><span class="tag">Cisco IOS</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4><i class="fas fa-book"></i> &nbsp; Frameworks & Standards</h4>
+        <div class="skill-tags">
+          <span class="tag">OWASP Top 10</span><span class="tag">CVSS</span>
+          <span class="tag">CERT-In Guidelines</span><span class="tag">PTES</span>
+          <span class="tag">EPSS</span><span class="tag">CWE</span><span class="tag">CVE</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <h4><i class="fas fa-mobile-alt"></i> &nbsp; Mobile Security</h4>
+        <div class="skill-tags">
+          <span class="tag">iOS / IPA Analysis</span><span class="tag">Frida Instrumentation</span>
+          <span class="tag">Certificate Pinning Bypass</span><span class="tag">Hardcoded Secrets</span>
+          <span class="tag">MobSF</span><span class="tag">Objection</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="section-label">03 &nbsp; Experience</div>
+    <h2 class="section-title">Work <span>History</span></h2>
+
+    <div class="exp-card">
+      <div class="exp-head">
+        <div>
+          <div class="exp-role">Assistant Cybersecurity Analyst</div>
+          <div class="exp-org">DR. CBS Cyber Security Services LLP &nbsp;·&nbsp; Jaipur, India</div>
+        </div>
+        <div class="exp-date">Jan 2026 – Present</div>
+      </div>
+      <div class="exp-badge">
+        <span>CERT-In Empanelled</span>
+        <span>DSCI Member</span>
+        <span>MSME & Startup India Registered</span>
+        <span>Pan-India Clientele</span>
+      </div>
+      <ul class="exp-list">
+        <li>Performed <strong>50+ client VAPT engagements</strong> spanning Web Application, Mobile (iOS/IPA), API, Network, and Red Team Assessments.</li>
+        <li><strong>Key Findings:</strong> Discovered and reported critical vulnerabilities including RCE, IDOR, Broken Authentication, Sensitive Data Exposure, SSL/TLS Misconfiguration, and Hardcoded Credentials in mobile apps.</li>
+        <li>Executed <strong>20 Mobile VAPT projects</strong> (iOS/IPA) using Frida, Objection, and MobSF; identified certificate pinning bypass and hardcoded secrets.</li>
+        <li>Conducted <strong>20 Web Application VAPT</strong> assessments aligned with OWASP Top 10 using Burp Suite Pro and OWASP ZAP.</li>
+        <li>Performed <strong>2 API VAPT assessments</strong> and 8 Server/Infrastructure Audits, identifying misconfigurations and insecure service exposures.</li>
+        <li>Delivered <strong>Red Team Assessments</strong> simulating real-world adversarial attack scenarios for enterprise clients.</li>
+        <li>Authored comprehensive VAPT reports with executive summaries, <strong>CVSS-scored findings</strong>, and remediation recommendations.</li>
+        <li>Utilized Nmap, Nessus/Tenable, Burp Suite Pro, OWASP ZAP, Frida, Objection, and MobSF for end-to-end security assessments.</li>
+      </ul>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-head">
+        <div>
+          <div class="exp-role">Cybersecurity Practitioner</div>
+          <div class="exp-org">TryHackMe &nbsp;·&nbsp; Self-directed Learning</div>
+        </div>
+        <div class="exp-date">2023 – Present</div>
+      </div>
+      <ul class="exp-list">
+        <li><strong>Top 2% Global Rank</strong> with 400+ day active streak and 25+ earned badges.</li>
+        <li>Solved 100+ hands-on labs covering OWASP Top 10, Network Exploitation, Privilege Escalation, Web, Cloud & System Security.</li>
+        <li>Demonstrated offensive and defensive skills using Nmap, Burp Suite, Wireshark, Metasploit, and Hydra in real-world scenarios.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">04 &nbsp; Education</div>
+    <h2 class="section-title">Academic <span>Background</span></h2>
+    <div class="edu-grid">
+      <div class="edu-card">
+        <h3>JECRC University</h3>
+        <div class="edu-degree">Master of Computer Applications – Cybersecurity (MCA)</div>
+        <div class="edu-date">2024 – 2026 &nbsp;·&nbsp; Jaipur, India</div>
+        <p>Specialization in Cybersecurity, Ethical Hacking, and Network Security.</p>
+        <p>Hands-on lab work with Wireshark, Metasploit, and Burp Suite.</p>
+      </div>
+      <div class="edu-card">
+        <h3>MKBU University</h3>
+        <div class="edu-degree">Bachelor of Computer Applications (BCA)</div>
+        <div class="edu-date">2021 – 2024 &nbsp;·&nbsp; Bhavnagar, India</div>
+        <p>Core studies in Computer Science, Programming, and Networking.</p>
+        <p>Final Year Project: Cricket Scoreboard Management System (Python, Tkinter, MySQL).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="container">
+    <div class="section-label">05 &nbsp; Certifications</div>
+    <h2 class="section-title">Credentials &amp; <span>Certifications</span></h2>
+    <div class="certs-grid">
+
+      <div class="cert-card">
+        <div class="cert-issuer">EC-Council</div>
+        <h3>Certified Ethical Hacker Master (CEH Master)</h3>
+        <div class="cert-date">December 2025</div>
+        <p>Advanced master-level certification validating elite skills in ethical hacking methodologies.</p>
+        <a href="https://aspen.eccouncil.org/VerifyBadge?type=certification&a=HxkLrVvQvQOxxERdKwE3QFQ1ejumGnumi7WNMNHPK/4=" target="_blank" class="cert-link">Verify <i class="fas fa-external-link-alt"></i></a>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-issuer">EC-Council</div>
+        <h3>Certified Ethical Hacker (CEH)</h3>
+        <div class="cert-date">June 2025</div>
+        <p>Validates skills in identifying vulnerabilities and weaknesses in target systems using ethical hacking techniques.</p>
+        <a href="https://aspen.eccouncil.org/VerifyBadge?type=training&a=rFNLcrbcU4uvEGNcuqyJIw==" target="_blank" class="cert-link">Verify <i class="fas fa-external-link-alt"></i></a>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-issuer">EC-Council</div>
+        <h3>Certified Network Defender (CND)</h3>
+        <div class="cert-date">December 2024</div>
+        <p>Focused on protecting, detecting, and responding to network security threats across enterprise environments.</p>
+        <a href="https://aspen.eccouncil.org/VerifyBadge?type=certification&a=frBV2h/Iqxh6cHhbQYW/sSJkfqeDlr4tZ9sk1f3A7kA=" target="_blank" class="cert-link">Verify <i class="fas fa-external-link-alt"></i></a>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-issuer">Cisco</div>
+        <h3>Ethical Hacker</h3>
+        <div class="cert-date">November 2024</div>
+        <p>Covers network security principles and ethical hacking techniques aligned with Cisco's security framework.</p>
+        <a href="https://www.credly.com/badges/079af3da-910b-47c7-9f12-b40d167c6960/linked_in_profile" target="_blank" class="cert-link">Verify on Credly <i class="fas fa-external-link-alt"></i></a>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-issuer">OPSWAT Academy</div>
+        <h3>Secure Storage Associate</h3>
+        <div class="cert-date">September 2024</div>
+        <p>Certification in secure storage solutions and data protection methodologies and best practices.</p>
+        <a href="https://learn.opswatacademy.com/certificate/orHxv_JumA" target="_blank" class="cert-link">Verify <i class="fas fa-external-link-alt"></i></a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">06 &nbsp; Achievements</div>
+    <h2 class="section-title">Notable <span>Wins</span></h2>
+    <div class="achieve-grid">
+      <div class="achieve-card">
+        <div class="achieve-icon">🏆</div>
+        <div>
+          <h4>TryHackMe – Top 2% Global</h4>
+          <p>400+ day active streak, 25+ badges, and 100+ solved labs across OWASP Top 10, Network Exploitation, Privilege Escalation, Web, Cloud & System Security.</p>
+          <a href="https://tryhackme.com/p/Ajaydave" target="_blank">View Profile <i class="fas fa-arrow-right" style="font-size:.6rem;"></i></a>
+        </div>
+      </div>
+      <div class="achieve-card">
+        <div class="achieve-icon">🥈</div>
+        <div>
+          <h4>Runner-Up – Code Hunt Competition</h4>
+          <p>Placed runner-up at the Code Hunt Competition organized by JECRC University in 2025.</p>
+          <a href="https://drive.google.com/file/d/1EHCRtEfVrzYW_5s0geOlIQRFu0tvnINW/view?usp=sharing" target="_blank">View Certificate <i class="fas fa-arrow-right" style="font-size:.6rem;"></i></a>
+        </div>
+      </div>
+      <div class="achieve-card">
+        <div class="achieve-icon">🔍</div>
+        <div>
+          <h4>50+ Client VAPT Projects</h4>
+          <p>Contributed to 50+ professional VAPT engagements at a CERT-In empanelled cybersecurity firm, identifying critical RCE and IDOR vulnerabilities.</p>
+        </div>
+      </div>
+      <div class="achieve-card">
+        <div class="achieve-icon">📱</div>
+        <div>
+          <h4>20 Mobile Security Assessments</h4>
+          <p>Executed 20 iOS/IPA VAPT projects using Frida, Objection, and MobSF — successfully identified certificate pinning bypasses and hardcoded secrets.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="section-label">07 &nbsp; Projects</div>
+    <h2 class="section-title">Featured <span>Projects</span></h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-thumb">
+          <span class="proj-icon">🗺️</span>
+        </div>
+        <div class="project-body">
+          <h3>Network Mapper</h3>
+          <p>Web-based network scanning tool with host discovery, port scanning, OS detection, and service fingerprinting. Multi-threaded scanning with MySQL backend for scan result storage and audit reference.</p>
+          <div class="project-tags">
+            <span class="p-tag">Flask</span><span class="p-tag">Nmap</span>
+            <span class="p-tag">MySQL</span><span class="p-tag">Python</span>
+            <span class="p-tag">Ongoing</span>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/Ajind118/Network_Mapper" target="_blank" class="btn"><i class="fab fa-github"></i> GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-thumb">
+          <span class="proj-icon">🏏</span>
+        </div>
+        <div class="project-body">
+          <h3>Cricket Scoreboard Management System</h3>
+          <p>Live scoring app with ball-by-ball input, auto strike/bowler change, innings flow, and secure MySQL admin panel. Built as final year BCA project.</p>
+          <div class="project-tags">
+            <span class="p-tag">Python</span><span class="p-tag">Tkinter</span>
+            <span class="p-tag">MySQL</span><span class="p-tag">XAMPP</span>
+          </div>
+          <div class="project-links">
+            <a href="https://docs.google.com/document/d/1gPjKE5qzzeJsYzoGtlNNx16LiEPdj1je/edit" target="_blank" class="btn secondary"><i class="fas fa-file-alt"></i> Docs</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="background:var(--bg2);">
+  <div class="container">
+    <div class="section-label">08 &nbsp; Contact</div>
+    <h2 class="section-title">Get In <span>Touch</span></h2>
+    <div class="contact-grid">
+      <div class="contact-intro">
+        <h3>Let's Talk Security.</h3>
+        <p>Open to collaborations, penetration testing engagements, and full-time opportunities. Feel free to reach out via any channel below.</p>
+        <ul class="contact-list">
+          <li><i class="fas fa-envelope"></i> <a href="mailto:ajind1008@gmail.com">ajind1008@gmail.com</a></li>
+          <li><i class="fas fa-phone"></i> <span>+91 6351510244</span></li>
+          <li><i class="fas fa-map-marker-alt"></i> <span>Jaipur, India</span></li>
+          <li><i class="fab fa-linkedin"></i> <a href="https://www.linkedin.com/in/ajaydave118/" target="_blank">linkedin.com/in/ajaydave118</a></li>
+          <li><i class="fab fa-github"></i> <a href="https://github.com/Ajind118" target="_blank">github.com/Ajind118</a></li>
+          <li><i class="fas fa-skull-crossbones"></i> <a href="https://tryhackme.com/p/Ajaydave" target="_blank">tryhackme.com/p/Ajaydave</a></li>
+        </ul>
+      </div>
+      <div class="contact-form">
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" class="form-control" placeholder="Your Name" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" class="form-control" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" class="form-control" placeholder="What's this about?">
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" class="form-control" placeholder="Write your message..." required></textarea>
+          </div>
+          <button type="submit" class="btn"><i class="fas fa-paper-plane"></i> Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <a href="#home" class="footer-logo">AjayDave</a>
+      <div class="social-row">
+        <a href="https://www.linkedin.com/in/ajaydave118/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <a href="https://github.com/Ajind118" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+        <a href="https://tryhackme.com/p/Ajaydave" target="_blank" title="TryHackMe"><i class="fas fa-skull-crossbones"></i></a>
+        <a href="mailto:ajind1008@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+      </div>
+    </div>
+    <div class="copyright">&copy; 2026 Ajaykumar Dave &nbsp;·&nbsp; Cybersecurity Analyst &nbsp;·&nbsp; All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+// --- MATRIX RAIN ---
+(function(){
+  const canvas = document.getElementById('matrixCanvas');
+  const ctx = canvas.getContext('2d');
+  let cols, drops;
+  const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]|/\\';
+  const fs = 13;
+
+  function init(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cols = Math.floor(canvas.width / fs);
+    drops = Array(cols).fill(1);
+  }
+
+  function draw(){
+    ctx.fillStyle = 'rgba(5,10,8,0.05)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#00ff88';
+    ctx.font = fs + 'px JetBrains Mono, monospace';
+    drops.forEach((y,i)=>{
+      const ch = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(ch, i*fs, y*fs);
+      if(y*fs > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    });
+  }
+  init();
+  window.addEventListener('resize', init);
+  setInterval(draw, 40);
+})();
+
+// --- NAV HAMBURGER ---
+document.getElementById('hamburger').addEventListener('click', function(){
+  const nl = document.getElementById('navLinks');
+  nl.classList.toggle('open');
+  this.innerHTML = nl.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+});
+document.querySelectorAll('#navLinks a').forEach(a => a.addEventListener('click', ()=>{
+  document.getElementById('navLinks').classList.remove('open');
+  document.getElementById('hamburger').innerHTML = '<i class="fas fa-bars"></i>';
+}));
+
+// --- ACTIVE NAV ON SCROLL ---
+const sections = document.querySelectorAll('section[id], .hero[id]');
+const navAs = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', ()=>{
+  let cur = '';
+  sections.forEach(s => { if(window.scrollY >= s.offsetTop - 100) cur = s.id; });
+  navAs.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#'+cur); });
+});
+
+// --- COUNTER ANIMATION ---
+function animateCount(el, target, suffix=''){
+  let start = 0;
+  const dur = 1500, step = 16;
+  const inc = target / (dur/step);
+  const t = setInterval(()=>{
+    start = Math.min(start+inc, target);
+    el.textContent = (Number.isInteger(target) ? Math.floor(start) : start.toFixed(1)) + suffix;
+    if(start >= target) clearInterval(t);
+  }, step);
+}
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.stat-pill .num').forEach(el=>{
+        const txt = el.textContent;
+        if(txt.includes('+')){
+          const n = parseInt(txt);
+          animateCount(el, n, '+');
+        } else if(txt.includes('Top')){
+          // no animation for "Top 2%"
+        } else {
+          const n = parseInt(txt);
+          if(!isNaN(n)) animateCount(el, n);
+        }
+      });
+      obs.disconnect();
+    }
+  });
+}, {threshold:.4});
+const heroStats = document.querySelector('.hero-stats');
+if(heroStats) obs.observe(heroStats);
+
+// --- CONTACT FORM ---
+document.getElementById('contactForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const btn = this.querySelector('button');
+  btn.innerHTML = '<i class="fas fa-check"></i> Sent!';
+  btn.style.background = 'var(--green)';
+  btn.style.color = 'var(--bg)';
+  setTimeout(()=>{
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+    btn.style.background = '';
+    btn.style.color = '';
+    this.reset();
+  }, 3000);
+});
+
+// --- TYPING HERO ROLE ---
+const roles = ['VAPT Specialist','Ethical Hacker','Red Team Analyst','Mobile Security Analyst','Network Defender'];
+let ri = 0, ci = 0, deleting = false;
+const roleEl = document.querySelector('.hero-role');
+if(roleEl){
+  function typeLoop(){
+    const cur = roles[ri];
+    if(!deleting){
+      roleEl.textContent = cur.slice(0,ci+1);
+      ci++;
+      if(ci === cur.length){ deleting = true; setTimeout(typeLoop, 2000); return; }
+    } else {
+      roleEl.textContent = cur.slice(0,ci-1);
+      ci--;
+      if(ci === 0){ deleting = false; ri = (ri+1)%roles.length; }
+    }
+    setTimeout(typeLoop, deleting ? 50 : 90);
+  }
+  typeLoop();
+}
+</script>
+</body>
+</html>
